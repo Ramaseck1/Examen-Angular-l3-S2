@@ -1,0 +1,197 @@
+<div class="appro-container">
+  <div class="header">
+    <h1>Nouvel approvisionnement</h1>
+    <button class="btn-retour" (click)="retourListe()">
+      ← Retour à la liste
+    </button>
+  </div>
+
+  <div class="form-container">
+    <div class="form-content">
+      <!-- Section gauche: Informations générales -->
+      <div class="form-section">
+        <h2>Informations générales</h2>
+        
+        <div class="form-group">
+          <label class="form-label">Date d'approvisionnement</label>
+          <input 
+            type="date" 
+            [(ngModel)]="dateAppro"
+            class="form-control"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Fournisseur</label>
+          <select [(ngModel)]="fournisseur" class="form-control form-select">
+            <option value="">Sélectionner un fournisseur</option>
+            <option value="Textiles Dakar SARL">Textiles Dakar SARL</option>
+            <option value="Mercerie Centrale">Mercerie Centrale</option>
+            <option value="Tissus Premium">Tissus Premium</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Référence</label>
+          <input 
+            type="text" 
+            [(ngModel)]="reference"
+            placeholder="Référence de l'approvisionnement"
+            class="form-control form-input"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Observations</label>
+          <textarea 
+            [(ngModel)]="observations"
+            placeholder="Observations ou commentaires sur cet approvisionnement"
+            class="form-control textarea-control"
+            rows="4"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Section droite: Détails de l'approvisionnement -->
+      <div class="form-section">
+        <h2>Détails de l'approvisionnement</h2>
+        
+       <div class="form-group">
+  <label class="form-label">Article</label>
+  <div class="flex gap-2">
+    <select [(ngModel)]="articleSelectionne" class="form-control form-select flex-1">
+      <option value="">Sélectionner un article</option>
+      <option *ngFor="let a of articlesDisponibles" [value]="a">{{ a }}</option>
+    </select>
+
+   
+  </div>
+</div>
+
+
+        <div class="form-row-inline">
+          <div class="form-group">
+            <label class="form-label">Quantité</label>
+            <input 
+              type="number" 
+              [(ngModel)]="quantite"
+              class="form-control form-input"
+              min="0"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Prix unitaire (FCFA)</label>
+            <input 
+              type="number" 
+              [(ngModel)]="prixUnitaire"
+              class="form-control form-input"
+              min="0"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Montant total (FCFA)</label>
+          <input 
+            type="text" 
+            [value]="(quantite * prixUnitaire) | number:'1.0-0'"
+            class="form-control form-input readonly"
+            readonly
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="add-article-row">
+  <button class="btn-add-article" (click)="ouvrirModal()">
+    + Ajouter un autre article
+  </button>
+</div>
+
+
+    <!-- Articles ajoutés -->
+    <div class="articles-section">
+      <h2 class="section-title">Articles ajoutés</h2>
+      
+      <div class="table-wrapper">
+        <table class="articles-table">
+          <thead class="table-head">
+            <tr class="table-row">
+              <th class="table-header">Article</th>
+              <th class="table-header">Quantité</th>
+              <th class="table-header">Prix unitaire</th>
+              <th class="table-header">Montant</th>
+              <th class="table-header">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="table-body">
+            <tr class="table-row" *ngFor="let article of articles; let i = index">
+              <td class="table-cell">{{ article.nom }}</td>
+              <td class="table-cell">{{ article.quantite }}</td>
+              <td class="table-cell">{{ article.prixUnitaire | number:'1.0-0' }} FCFA</td>
+              <td class="table-cell">{{ article.montant | number:'1.0-0' }} FCFA</td>
+              <td class="table-cell">
+                <button class="btn-delete-row" (click)="supprimerArticle(i)">🗑️</button>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot class="table-footer">
+            <tr class="table-row">
+              <td colspan="4" class="table-cell text-right"><strong>Total:</strong></td>
+              <td class="table-cell"><strong>{{ montantTotal | number:'1.0-0' }} FCFA</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="empty-state" *ngIf="articles.length === 0">
+        Aucun article ajouté
+      </div>
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="action-buttons">
+      <button class="btn-cancel btn-action" (click)="annuler()">Annuler</button>
+      <button class="btn-save btn-action" (click)="enregistrer()">Enregistrer l'approvisionnement</button>
+    </div>
+  </div>
+</div>
+<!-- Modal -->
+<div class="modal-backdrop" *ngIf="isModalOpen"></div>
+
+<div class="modal" *ngIf="isModalOpen">
+  <div class="modal-content">
+    <h3>Ajouter un nouvel article</h3>
+
+    <form (ngSubmit)="ajouterNouvelArticle()">
+
+      <div class="form-group">
+        <label>Nom de l'article</label>
+        <input type="text" [(ngModel)]="nouvelArticle.nom" name="nom" class="form-control" placeholder="Nom de l'article">
+      </div>
+
+      <div class="form-group">
+        <label>Prix unitaire</label>
+        <input type="number" [(ngModel)]="nouvelArticle.prix" name="prix" class="form-control" placeholder="Prix">
+      </div>
+
+      <div class="form-group">
+        <label>Quantité</label>
+        <input type="number" [(ngModel)]="nouvelArticle.qte" name="qte" class="form-control" placeholder="Quantité">
+      </div>
+
+      <div class="form-group">
+        <label>Date d'approvisionnement</label>
+        <input type="date" [(ngModel)]="nouvelArticle.date" name="date" class="form-control">
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="fermerModal()">Annuler</button>
+        <button type="submit" class="btn-save">Enregistrer</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+

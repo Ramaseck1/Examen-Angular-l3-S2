@@ -1,0 +1,172 @@
+<div class="liste-container">
+  <div class="header">
+    <h1 class="page-title">Gestion des Approvisionnements</h1>
+    <button class="btn-nouveau btn-primary" (click)="nouvelApprovisionnement()">
+      + Nouvel approvisionnement
+    </button>
+  </div>
+
+  <!-- Filtres et recherche -->
+  <div class="filtres-section card">
+    <h2 class="section-title">Filtres et recherche</h2>
+    
+    <div class="filtres-row">
+      <div class="search-box form-group">
+        <input 
+          type="text" 
+          [(ngModel)]="searchTerm"
+          placeholder="Rechercher..."
+          class="search-input form-control"
+        />
+        <span class="search-icon">🔍</span>
+      </div>
+
+      <div class="form-group">
+        <select [(ngModel)]="selectedFournisseur" class="filter-select form-control">
+          <option value="">Tous les fournisseurs</option>
+          <option value="Textiles Dakar SARL">Textiles Dakar SARL</option>
+          <option value="Mercerie Centrale">Mercerie Centrale</option>
+          <option value="Tissus Premium">Tissus Premium</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <select [(ngModel)]="selectedArticle" class="filter-select form-control">
+          <option value="">Tous les articles</option>
+          <option value="tissu">Tissu</option>
+          <option value="fil">Fil</option>
+          <option value="boutons">Boutons</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <button class="btn-filtrer btn-primary" (click)="filtrer()">🔽 Filtrer</button>
+      </div>
+    </div>
+
+    <div class="filtres-row">
+      <div class="date-group form-group">
+        <label class="date-label">Du</label>
+        <input type="date" [(ngModel)]="dateDebut" class="date-input form-control" />
+      </div>
+
+      <div class="date-group form-group">
+        <label class="date-label">Au</label>
+        <input type="date" [(ngModel)]="dateFin" class="date-input form-control" />
+      </div>
+
+      <div class="form-group">
+        <select [(ngModel)]="sortOrder" class="filter-select form-control">
+          <option value="recent">Date (récent → ancien)</option>
+          <option value="ancien">Date (ancien → récent)</option>
+          <option value="montant">Montant</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <button class="btn-reinit btn-secondary" (click)="reinitialiser()">🔄 Réinitialiser</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tableau des approvisionnements -->
+  <div class="table-section card">
+    <div class="table-wrapper">
+      <table class="appro-table data-table">
+        <thead class="table-head">
+          <tr class="table-row">
+            <th class="table-header">Référence</th>
+            <th class="table-header">Date</th>
+            <th class="table-header">Fournisseur</th>
+            <th class="table-header">Articles</th>
+            <th class="table-header">Montant total</th>
+            <th class="table-header">Statut</th>
+            <th class="table-header">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="table-body">
+          <tr class="table-row data-row" *ngFor="let appro of paginatedApprovisionnements">
+            <td class="table-cell"><strong class="reference-text">{{ appro.reference }}</strong></td>
+            <td class="table-cell date-text">{{ appro.date }}</td>
+            <td class="table-cell fournisseur-text">{{ appro.fournisseur }}</td>
+            <td class="table-cell">
+              <span class="badge badge-articles">{{ appro.nbArticles }} articles</span>
+            </td>
+            <td class="table-cell"><strong class="montant-text">{{ appro.montantTotal | number:'1.0-0' }} FCFA</strong></td>
+            <td class="table-cell">
+              <span 
+                class="badge badge-statut"
+                [ngClass]="{
+                  'badge-recu': appro.statut === 'Reçu',
+                  'badge-attente': appro.statut === 'En attente'
+                }"
+              >
+                {{ appro.statut }}
+              </span>
+            </td>
+            <td class="table-cell">
+              <div class="action-btns">
+                <button class="btn-action btn-view" (click)="voirDetails(appro)" title="Voir">👁️</button>
+                <button class="btn-action btn-edit" (click)="modifier(appro)" title="Modifier">✏️</button>
+                <button class="btn-action btn-delete" (click)="supprimer(appro)" title="Supprimer">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <button 
+        class="page-btn btn-page"
+        (click)="previousPage()"
+        [disabled]="currentPage === 1"
+      >
+        Précédent
+      </button>
+
+      <button 
+        *ngFor="let page of [1, 2, 3]"
+        class="page-btn btn-page"
+        [ngClass]="{'active': page === currentPage}"
+        (click)="goToPage(page)"
+        [disabled]="page > totalPages"
+      >
+        {{ page }}
+      </button>
+
+      <button 
+        class="page-btn btn-page"
+        (click)="nextPage()"
+        [disabled]="currentPage >= totalPages"
+      >
+        Suivant
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="stats-section">
+    <div class="stat-card card">
+      <h3 class="stat-title">Total des approvisionnements</h3>
+      <p class="stat-value stat-montant">{{ totalApprovisionnements | number:'1.0-0' }} FCFA</p>
+      <p class="stat-subtitle">Période: Avril 2023</p>
+    </div>
+
+    <div class="stat-card card">
+      <h3 class="stat-title">Nombre d'approvisionnements</h3>
+      <p class="stat-value stat-nombre">{{ nombreApprovisionnements }}</p>
+      <p class="stat-subtitle">Période: Avril 2023</p>
+    </div>
+
+    <div class="stat-card card">
+      <h3 class="stat-title">Fournisseur principal</h3>
+      <p class="stat-value stat-fournisseur">{{ fournisseurPrincipal.nom }}</p>
+      <p class="stat-subtitle">
+        {{ fournisseurPrincipal.montant | number:'1.0-0' }} FCFA 
+        ({{ fournisseurPrincipal.pourcentage | number:'1.1-1' }}%)
+      </p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,91 @@
+/* ---- FORM INPUTS ----- */
+.input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cfcfcf;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s;
+}
+
+.input:focus {
+  border-color: #0077ff;
+  box-shadow: 0 0 3px #0077ff50;
+}
+
+/* ---- BUTTONS ----- */
+.btn {
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+  border: none;
+}
+
+.btn-primary {
+  background: #0077ff;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #005fcc;
+}
+
+.btn-outline {
+  background: white;
+  border: 1px solid #0077ff;
+  color: #0077ff;
+}
+
+.btn-outline:hover {
+  background: #0077ff;
+  color: white;
+}
+
+/* ---- CARD CONTAINER ---- */
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid #e5e5e5;
+  margin-bottom: 20px;
+}
+
+/* ---- TABLE ----- */
+table {
+  border-collapse: collapse;
+  margin-top: 10px;
+  width: 100%;
+  font-size: 14px;
+}
+
+th, td {
+  padding: 10px;
+  text-align: left;
+}
+
+thead tr {
+  background: #f2f4f7;
+  border-bottom: 2px solid #dcdcdc;
+}
+
+tbody tr {
+  border-bottom: 1px solid #ececec;
+}
+
+tbody tr:hover {
+  background: #f9f9f9;
+}
+
+/* Badge Status */
+.badge {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.badge-green { background: #d8f6d8; color: #117c11; }
+.badge-orange { background: #ffe8c9; color: #b86e00; }
